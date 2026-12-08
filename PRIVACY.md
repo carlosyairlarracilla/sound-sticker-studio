@@ -1,6 +1,6 @@
 # Política de privacidad de Sound Sticker Studio
 
-Última actualización: 8 de diciembre de 2026. Esta política corresponde a la versión 1.0.0 de la extensión para Chrome.
+Última actualización: 8 de diciembre de 2026. Esta política corresponde a la versión 1.0.5 de la extensión para Chrome.
 
 ## Edición y almacenamiento en tu equipo
 
@@ -9,6 +9,12 @@ Cuando importas imágenes, GIF, videos, audios o paquetes, el editor lee los arc
 ## Búsquedas e importación desde Internet
 
 Al buscar en Wikimedia Commons, la extensión envía las palabras de búsqueda a Wikimedia. Al mostrar vistas previas, importar una URL o abrir un catálogo externo, tu navegador contacta al sitio que proporciona el contenido. Estos sitios pueden recibir la dirección IP de tu conexión y la solicitud del recurso. Los enlaces de búsqueda a catálogos externos incluyen el término que escribiste. Para leer archivos desde un dominio HTTPS, la extensión solicita el permiso correspondiente. Puedes revisar los permisos en la configuración de extensiones de Chrome.
+
+## Importación de Instagram y captura voluntaria
+
+Solo al pulsar Buscar reels abiertos se solicita acceso opcional a Instagram. La extensión lista las pestañas de reels, muestra su título e identificador y lee el video visible de la pestaña seleccionada para importarlo. Las solicitudes del video van a su proveedor; los archivos importados se guardan en la biblioteca local. No lee contraseñas ni extrae cookies.
+
+La captura alternativa utiliza el selector de pantalla del navegador. Se graban el video y audio de la superficie que el usuario autoriza durante un máximo de 15 segundos o hasta detener la compartición. Puede incluir controles y cualquier otro contenido visible en esa superficie. Las pistas se detienen al finalizar o fallar y la grabación se procesa localmente; no se envía a servidores del desarrollador.
 
 ## Envío a WhatsApp
 

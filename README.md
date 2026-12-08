@@ -2,7 +2,13 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.4
+## Versión 1.0.5
+
+En Inicio, usa **Buscar reels abiertos**, concede acceso opcional a Instagram, selecciona la pestaña y pulsa **Importar reel seleccionado**. Abre previamente el enlace del reel en el mismo Chrome y reprodúcelo. Se intenta importar el archivo visible (máximo 32 MB); streams fragmentados, restricciones de acceso o audio separado pueden impedirlo. No se consulta una API privada ni se piden credenciales.
+
+Como alternativa, **Capturar pestaña con audio (15 s)** abre el selector del navegador. Selecciona Instagram y activa compartir audio, reproduce el tramo y detén la captura con Dejar de compartir o espera 15 segundos. Incluye los controles visibles. Todo resultado se abre en el editor para escuchar, recortar y confirmar su creación; no se envía automáticamente.
+
+## Recorte y difuminado (1.0.4)
 
 Activa **Revisar marca de agua antes de convertir el video** en Inicio para abrir la vista previa. En el editor puedes **recortar** (conservar el rectángulo indicado) o **difuminar** una zona del video. Las coordenadas se expresan como porcentajes del original. Revisa distintos momentos con el cursor: la zona es fija, no detecta ni sigue automáticamente la marca de TikTok. El audio original se conserva. Los ajustes quedan guardados para editar la copia.
 
@@ -65,7 +71,9 @@ El código instalable y las fuentes coinciden. La extensión usa módulos JavaSc
 - `npm test` ejecuta pruebas unitarias y de integración con un cliente de WhatsApp simulado. Requiere Node 22 o superior.
 - `npm run test:browser` abre un perfil temporal y sirve el estudio en loopback para comprobar creación WebP/Opus, SHA-256, GIF, MP4 y persistencia. Configura `STUDIO_BROWSER` con la ruta de Edge para repetir la prueba allí.
 - `npm run build` valida JavaScript, referencias locales, pruebas y contenido del ZIP. Requiere Python 3.10+ y Node 22+.
-- Las 19 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
+- Las 26 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
 - Las opciones de red requieren internet. El procesamiento de los medios, la biblioteca y los respaldos se mantienen en el equipo. La base local pertenece al perfil y a la extensión. Exporta un respaldo antes de desinstalar.
 
 Consulta **ARQUITECTURA.md** para los componentes, los límites, los proyectos revisados y la licencia.
+
+La importación de Instagram tiene pruebas simuladas de selección, formato, límites y errores. La descarga y captura de un reel real requieren comprobación en la sesión del usuario. La conversión y el editor se verificaron en Chrome.

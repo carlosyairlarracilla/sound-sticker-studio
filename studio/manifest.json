@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Sound Sticker Studio",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Editor local de stickers animados con audio.",
   "action": {
     "default_title": "Abrir el estudio"

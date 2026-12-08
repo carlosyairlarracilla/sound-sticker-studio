@@ -30,7 +30,7 @@ def main():
     output = ROOT / "outputs" / "WhatsApp-Sound-Sticker-Studio.zip"
     output.parent.mkdir(exist_ok=True)
     files = [*APP.rglob("*"), *(ROOT / "tests").glob("*.js")]
-    files.extend(ROOT / name for name in ["README.md", "ARQUITECTURA.md", "package.json", "build.py"])
+    files.extend(ROOT / name for name in ["README.md", "PRIVACY.md", "ARQUITECTURA.md", "package.json", "build.py"])
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for file in sorted(files):
             if file.is_file():

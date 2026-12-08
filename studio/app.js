@@ -1,3 +1,4 @@
+import {instagramOrigin,listReels,reelCode,importReel,captureClip} from "./instagram.js";
 import {visualPack} from "./packs.js";
 import {validateMedia} from "./validate.js";
 import {types,extension,visualSource,decode,position,draw,audioMix,renderSticker} from "./media.js";
@@ -69,6 +70,27 @@ $("videoFile").onchange=e=>task(async()=>{
  if(!types[extension(file.name)]?.startsWith("video/"))throw Error("Selecciona un video MP4, WebM o MOV compatible.");
  await importAsset(file.name,file);fill();
  const id=await digest(file);await convertVideo(assets.find(x=>x.id===id));
+});
+async function reviewImportedVideo(file){
+ await importAsset(file.name,file);fill();const id=await digest(file);
+ const previous=$("reviewVideo").checked;$("reviewVideo").checked=true;
+ try{await convertVideo(assets.find(x=>x.id===id));status("Video importado. Escucha la vista previa para comprobar el audio, ajusta el tramo y crea el sticker.");}
+ finally{$("reviewVideo").checked=previous;}
+}
+$("findReels").onclick=()=>task(async()=>{
+ if(!await chrome.permissions.request({origins:[instagramOrigin]}))throw Error("Necesitamos permiso de Instagram para leer el reel seleccionado.");
+ const tabs=await listReels();$("reelTab").replaceChildren();
+ for(const tab of tabs){const option=new Option((tab.title||"Instagram")+" · "+reelCode(tab.url),String(tab.id));option.dataset.code=reelCode(tab.url);$("reelTab").add(option);}
+ $("importReel").disabled=!tabs.length;
+ status(tabs.length?"Selecciona la pestaña del reel que quieres importar.":"Abre el enlace del reel en una pestaña de este mismo Chrome y vuelve a buscar.");
+});
+$("importReel").onclick=()=>task(async()=>{
+ const option=$("reelTab").selectedOptions[0];if(!option)throw Error("Busca y selecciona un reel abierto.");
+ status("Importando el video visible de Instagram…");await reviewImportedVideo(await importReel(Number(option.value),option.dataset.code));
+});
+$("captureReel").onclick=()=>task(async()=>{
+ const file=await captureClip(()=>status("Grabando hasta 15 segundos. Reproduce el reel en la pestaña seleccionada; pulsa Dejar de compartir para terminar antes."));
+ await reviewImportedVideo(file);
 });
 async function prepare(reset=false){stop();const v=assets.find(x=>x.id===$("visual").value),a=assets.find(x=>x.id===$("sound").value);
  if(v?.id!==videoId){source?.close();source=null;original=null;videoId=null;if(v){source=await visualSource(v.file);videoId=v.id;if(v.file.type.startsWith("video/"))try{original=await decode(v.file)}catch{} }}
