@@ -20,3 +20,14 @@ test('captura sin audio detiene las pistas',async()=>{
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getDisplayMedia:async()=>({getAudioTracks:()=>[],getTracks:()=>[track]})}}});
  await assert.rejects(()=>captureClip(()=>{}),/Compartir audio/);assert.equal(stopped,true);
 });
+
+test('contador inicia solo con aviso de la captura correcta y elimina listener',async()=>{
+ const {captureSelectedReel}=await import('../studio/instagram.js');let listener,removed=false,started=0;
+ global.chrome={runtime:{onMessage:{addListener:fn=>listener=fn,removeListener:fn=>{removed=fn===listener}}},scripting:{executeScript:async req=>{
+  const progressId=req.args[2];listener({type:'studio-reel-started',progressId},{tab:{id:99}});
+  listener({type:'studio-reel-started',progressId},{tab:{id:7}});
+  return [{result:{error:'fin simulado'}}];
+ }}};
+ await assert.rejects(()=>captureSelectedReel(7,'abc',()=>started++),/fin simulado/);
+ assert.equal(started,1);assert.equal(removed,true);
+});

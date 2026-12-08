@@ -2,7 +2,11 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.7
+## Versión 1.0.8
+
+La captura muestra un panel visible: preparando reproductor, contador de grabación de 0 a 15 segundos y preparación del video para el editor. El contador comienza cuando el reproductor confirma que está grabando. El panel se retira al terminar o fallar.
+
+## Captura sin interfaz (1.0.7)
 
 **Capturar solo el reel con audio (15 s)** graba las pistas del reproductor seleccionado, no los píxeles de la pantalla. No incluye menús, comentarios ni botones de Instagram. Las marcas incrustadas en el video permanecen. Usa Buscar reels abiertos y selecciona un reel antes de capturar. Se graba desde su posición actual; no cambies de reel. Se restauran el volumen, silencio y pausa al terminar. Si el origen impide capturar las pistas, se informa del error. Verificado en Chrome con video y audio de prueba y un panel superpuesto; pendiente validar en la sesión real de Instagram.
 
@@ -79,7 +83,7 @@ El código instalable y las fuentes coinciden. La extensión usa módulos JavaSc
 - `npm test` ejecuta pruebas unitarias y de integración con un cliente de WhatsApp simulado. Requiere Node 22 o superior.
 - `npm run test:browser` abre un perfil temporal y sirve el estudio en loopback para comprobar creación WebP/Opus, SHA-256, GIF, MP4 y persistencia. Configura `STUDIO_BROWSER` con la ruta de Edge para repetir la prueba allí.
 - `npm run build` valida JavaScript, referencias locales, pruebas y contenido del ZIP. Requiere Python 3.10+ y Node 22+.
-- Las 26 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
+- Las 27 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
 - Las opciones de red requieren internet. El procesamiento de los medios, la biblioteca y los respaldos se mantienen en el equipo. La base local pertenece al perfil y a la extensión. Exporta un respaldo antes de desinstalar.
 
 Consulta **ARQUITECTURA.md** para los componentes, los límites, los proyectos revisados y la licencia.

@@ -90,9 +90,19 @@ $("importReel").onclick=()=>task(async()=>{
 });
 $("captureReel").onclick=()=>task(async()=>{
  const option=$("reelTab").selectedOptions[0];if(!option)throw Error("Primero pulsa Buscar reels abiertos y selecciona el reel.");
- status("Capturando solo el video y su audio durante un máximo de 15 segundos. No cambies de reel hasta que termine…");
- const file=await captureSelectedReel(Number(option.value),option.dataset.code);
- await reviewImportedVideo(file);
+ const panel=$("captureProgress"),label=$("captureLabel"),bar=$("captureBar");let ticker;
+ panel.hidden=false;label.textContent="Preparando el reproductor…";bar.removeAttribute("value");
+ try{
+  const file=await captureSelectedReel(Number(option.value),option.dataset.code,()=>{
+   const started=performance.now();const update=()=>{
+    const elapsed=Math.min(15,Math.floor((performance.now()-started)/1000));bar.value=elapsed;
+    label.textContent=elapsed<15?"🔴 Grabando reel · "+elapsed+" / 15 s · No cambies de reel":"Finalizando la grabación…";
+   };update();ticker=setInterval(update,250);
+  });
+  clearInterval(ticker);label.textContent="Preparando el video para el editor…";bar.removeAttribute("value");
+  await reviewImportedVideo(file);
+ }finally{clearInterval(ticker);panel.hidden=true;}
+
 });
 async function prepare(reset=false){stop();const v=assets.find(x=>x.id===$("visual").value),a=assets.find(x=>x.id===$("sound").value);
  if(v?.id!==videoId){source?.close();source=null;original=null;videoId=null;if(v){source=await visualSource(v.file);videoId=v.id;if(v.file.type.startsWith("video/"))try{original=await decode(v.file)}catch{} }}

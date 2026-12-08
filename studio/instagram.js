@@ -56,7 +56,7 @@ export async function captureClip(onStarted){
 }
 
 // Runs in the selected tab. Captures media tracks, never the page pixels.
-export async function captureReelVideo(expectedCode,maxMs=15000){
+export async function captureReelVideo(expectedCode,maxMs=15000,progressId=null){
  let video,stream,recorder,timer,wasPaused,wasMuted,oldVolume,oldControls;
  try{
   if(location.pathname.match(/^\/reels?\/([\w-]+)\/?$/)?.[1]!==expectedCode)throw Error("Cambió el reel. Vuelve a seleccionarlo.");
@@ -77,6 +77,7 @@ export async function captureReelVideo(expectedCode,maxMs=15000){
    recorder.onerror=()=>reject(Error("Instagram impidió capturar el reproductor."));
    recorder.onstop=()=>resolve(new Blob(parts,{type:"video/webm"}));
    recorder.start(250);const started=performance.now();
+   if(progressId&&typeof chrome!=="undefined"&&chrome.runtime?.sendMessage)chrome.runtime.sendMessage({type:"studio-reel-started",progressId}).catch(()=>{});
    timer=setInterval(()=>{
     if(location.pathname.match(/^\/reels?\/([\w-]+)\/?$/)?.[1]!==expectedCode||video.currentSrc!==source){reject(Error("Cambió el reel durante la captura. No se importó."));if(recorder.state!=="inactive")recorder.stop();return;}
     if(video.ended||performance.now()-started>=Math.min(15000,Math.max(100,maxMs))){if(recorder.state!=="inactive")recorder.stop();}
@@ -92,8 +93,13 @@ export async function captureReelVideo(expectedCode,maxMs=15000){
   if(video&&wasPaused!==undefined){video.muted=wasMuted;video.volume=oldVolume;video.controls=oldControls;if(wasPaused)video.pause();}
  }
 }
-export async function captureSelectedReel(tabId,code){
- const [r]=await chrome.scripting.executeScript({target:{tabId},world:"ISOLATED",func:captureReelVideo,args:[code]});
+export async function captureSelectedReel(tabId,code,onStarted=()=>{}){
+ const progressId=crypto.randomUUID();
+ const listener=(message,sender)=>{if(sender.tab?.id===tabId&&message?.type==="studio-reel-started"&&message.progressId===progressId)onStarted();};
+ chrome.runtime.onMessage.addListener(listener);
+ try{
+ const [r]=await chrome.scripting.executeScript({target:{tabId},world:"ISOLATED",func:captureReelVideo,args:[code,15000,progressId]});
  const data=r?.result;if(!data||data.error)throw Error(data?.error||"Se cerró la pestaña durante la captura.");
  return new File([Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0))],"instagram-"+code+"-captura.webm",{type:"video/webm"});
+ }finally{chrome.runtime.onMessage.removeListener(listener);}
 }
