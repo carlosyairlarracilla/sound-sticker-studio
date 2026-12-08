@@ -141,6 +141,16 @@
     return msg.ack;
   };
 
-  W.check = () => ns("WAWebSoundStickerGating").isSoundStickerCreationEnabled() === true;
+  // Some client builds expose the feature query on a default export.
+  W.check = async () => {
+    try {
+      const mod = ns("WAWebSoundStickerGating");
+      const api = typeof mod?.isSoundStickerCreationEnabled === "function" ? mod : mod?.default;
+      const value = await api?.isSoundStickerCreationEnabled?.();
+      return typeof value === "boolean" ? value : null;
+    } catch {
+      return null;
+    }
+  };
   W.acknowledged = ack => Number.isFinite(ack) && ack >= ns("WAWebAck").ACK.SENT;
 })();

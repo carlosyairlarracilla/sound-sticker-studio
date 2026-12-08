@@ -2,11 +2,10 @@
   "name": "whatsapp-sound-sticker-studio",
   "private": true,
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "test:browser": "node tests/browser.js",
     "build": "python build.py"
   }
 }
-
