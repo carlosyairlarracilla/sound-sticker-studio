@@ -2,6 +2,14 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
+## Versión 1.0.2
+
+Permite intentar el envío confirmado desde Studio aunque el editor de WhatsApp indique que la creación con audio está deshabilitada o no pueda confirmarse. Se conservan la confirmación del destinatario, la comprobación del audio en el mensaje y el acuse del servidor.
+
+Descarga [WhatsApp-Sound-Sticker-Studio.zip](https://github.com/carlosyairlarracilla/sound-sticker-studio/releases/tag/v1.0.2) desde los archivos de la release. El paquete `Sound-Sticker-Studio-1.0.2-Chrome-Store.zip` es para subir a Chrome Web Store y contiene `manifest.json` en la raíz.
+
+Para actualizar una instalación local, respalda tu biblioteca, reemplaza los archivos en la misma carpeta y pulsa **Recargar** en la extensión. Cierra y vuelve a abrir Studio.
+
 ## Instalar en Windows
 
 1. Extrae todo el ZIP en una carpeta que puedas conservar.
@@ -27,19 +35,20 @@ En **Mi biblioteca**, WebP conserva la imagen y Ogg conserva el sonido. El ZIP e
 
 ## Envío y diagnóstico
 
-El adaptador utiliza funciones internas, sujetas a cambios de WhatsApp. La sesión tiene que indicar que admite la creación de stickers con sonido. Cuando la función está deshabilitada, el proyecto detiene el envío antes de subir archivos. Las opciones de la cuenta se consultan en modo lectura. La creación en Web y la reproducción en el teléfono requieren comprobaciones distintas. El proyecto de referencia advierte que el uso de herramientas no oficiales puede implicar restricciones de cuenta.
+El adaptador utiliza funciones internas, sujetas a cambios de WhatsApp. La disponibilidad del editor se muestra como información y no bloquea el transporte. Si está deshabilitada o no se puede confirmar, Studio advierte al usuario y permite intentar el envío tras confirmar el destinatario. Los errores reales de WhatsApp se muestran y el sticker permanece en la cola si el envío no se confirma. Las opciones de la cuenta se consultan en modo lectura. La creación en Web y la reproducción en el teléfono requieren comprobaciones distintas. El proyecto de referencia advierte que el uso de herramientas no oficiales puede implicar restricciones de cuenta.
 
 | Síntoma | Qué comprobar |
 |---|---|
 | Falta el manifiesto | Selecciona la subcarpeta studio descomprimida. |
 | Pide vincular el teléfono | Abre WhatsApp Web, escanea el QR en dispositivos vinculados y espera a que cargue. |
-| Creación deshabilitada o módulos incompatibles | Conserva tu ZIP editable. Puedes exportar los medios localmente mientras la integración esté indisponible. |
+| Editor con audio deshabilitado | Pulsa Revisar y enviar y confirma el intento desde Studio. No es necesario activar el editor nativo. |
+| Módulos incompatibles o rechazo de WhatsApp | Conserva tu ZIP editable y revisa el error. Puedes exportar los medios localmente mientras la integración esté indisponible. |
 | Archivo incompatible | Prueba el original en el navegador. MOV y AAC dependen del códec y del contenedor. |
 | Audio silencioso | Revisa el tramo, el volumen y el retraso. Escucha la previsualización y el Ogg exportado. |
 | Resultado incierto | Revisa primero tu chat. La cola requiere una nueva confirmación para reintentar. |
 | WhatsApp confirma el mensaje | Abre tu propio chat en el iPhone, toca el sticker, guárdalo como favorito y reenvíalo desde favoritos a tu chat. Comprueba otra vez el sonido. |
 
-**Prueba de aceptación pendiente.** Hay que completar ese recorrido en una cuenta real. La vinculación, la reproducción en iOS y Android y el reenvío con sonido no se comprobaron en esta entrega.
+**Validación de la 1.0.2.** El usuario confirmó que el envío funciona en su sesión real después de esta corrección. Esto no confirma por separado la reproducción en todos los dispositivos, el guardado en favoritos ni el reenvío con sonido; esas comprobaciones siguen pendientes.
 
 ## Código y pruebas
 
@@ -48,7 +57,7 @@ El código instalable y las fuentes coinciden. La extensión usa módulos JavaSc
 - `npm test` ejecuta pruebas unitarias y de integración con un cliente de WhatsApp simulado. Requiere Node 22 o superior.
 - `npm run test:browser` abre un perfil temporal y sirve el estudio en loopback para comprobar creación WebP/Opus, SHA-256, GIF, MP4 y persistencia. Configura `STUDIO_BROWSER` con la ruta de Edge para repetir la prueba allí.
 - `npm run build` valida JavaScript, referencias locales, pruebas y contenido del ZIP. Requiere Python 3.10+ y Node 22+.
-- Las 14 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
+- Las 19 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
 - Las opciones de red requieren internet. El procesamiento de los medios, la biblioteca y los respaldos se mantienen en el equipo. La base local pertenece al perfil y a la extensión. Exporta un respaldo antes de desinstalar.
 
 Consulta **ARQUITECTURA.md** para los componentes, los límites, los proyectos revisados y la licencia.
