@@ -1,0 +1,54 @@
+# WhatsApp Sound Sticker Studio
+
+Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
+
+## Instalar en Windows
+
+1. Extrae todo el ZIP en una carpeta que puedas conservar.
+2. Abre `chrome://extensions` en Chrome o `edge://extensions` en Edge. Activa **Modo de desarrollador**.
+3. Pulsa **Cargar extensión sin empaquetar** o **Cargar descomprimida**. Selecciona **studio**, la carpeta que contiene `manifest.json`.
+4. Abre **WhatsApp Sound Sticker Studio** desde el menú de extensiones. No requiere Node, Python, suscripción ni clave de API para usarlo.
+
+## Crear un sticker
+
+1. En **Inicio**, arrastra un ZIP, WASTICKERS, GIF, WebP, APNG, PNG, JPG o video, y uno o más audios. El panel acepta archivos múltiples. Los formatos de audio incluyen MP3, WAV, Ogg, Opus, AAC y M4A. La lectura de MP4, WebM y MOV depende del códec disponible en el navegador.
+2. Pulsa **Editar** en una imagen o un video y selecciona el audio en **Editor multimedia**. Para usar la voz que ya contiene un video, selecciona **Audio original del video**. Con audio externo puedes mezclar el original con el control de volumen adicional, inicialmente a cero.
+3. Elige el inicio y duración de ambos tramos y el retraso del audio. La duración final determina el lienzo de tiempo de la composición. La velocidad afecta la animación. Usa **Escuchar montaje**, la forma de onda y el cursor para comprobar la sincronía antes de guardar. El subtítulo es una línea fija.
+4. Escribe un nombre, una colección y etiquetas. **Crear y guardar sticker** codifica WebP animado y Ogg/Opus y los guarda en la biblioteca local. En **Editar copia** puedes guardar otra versión.
+5. En **Mi biblioteca**, agrégalo a la cola. Abre **WhatsApp**, vincula WhatsApp Web normalmente, selecciona **Mi propio chat** y pulsa **Comprobar sesión**. Revisa el destino antes de confirmar cada envío.
+
+Para el caso de Bodoque, importa tu ZIP/WASTICKERS y los siete MP3 en el primer paso. Para Gojo, una reacción familiar u otro personaje, importa sus propios archivos y escribe otro nombre de colección. El estudio no incluye ni genera las voces o los personajes. Los nombres y las duraciones sirven para sugerir asociaciones, que siempre puedes cambiar.
+
+## Buscar y exportar
+
+El buscador consulta los recursos locales y Wikimedia Commons. Muestra resultados que coinciden con formatos admitidos, su fuente y su licencia. Tenor, GIPHY, MyInstants y la búsqueda de Sticker.fan se abren en pestañas externas. Para incorporar material descargable, importa el archivo o pega su URL HTTPS directa. El navegador pide permiso para el dominio al usar una URL. Los enlaces con redirecciones requieren la URL final. Las políticas de GIPHY restringen el almacenamiento local de recursos de su API y Tenor dejó de aceptar clientes nuevos.
+
+En **Mi biblioteca**, WebP conserva la imagen y Ogg conserva el sonido. El ZIP editable agrupa ambos y sus fuentes. El MP4 combina imagen y sonido para reproductores de video y usa el códec disponible en Chromium. GIF usa una paleta de 256 colores. En **Colecciones**, WASTICKERS visual exporta grupos de 3–30 WebP animados de 512 px, máximo de 500 KB y 10 s por elemento. La compatibilidad con cada importador móvil requiere comprobación. Para conservar el audio y la edición usa el respaldo propio ZIP. Importa el ZIP desde Inicio para restaurarlo.
+
+## Envío y diagnóstico
+
+El adaptador utiliza funciones internas, sujetas a cambios de WhatsApp. La sesión tiene que indicar que admite la creación de stickers con sonido. Cuando la función está deshabilitada, el proyecto detiene el envío antes de subir archivos. Las opciones de la cuenta se consultan en modo lectura. La creación en Web y la reproducción en el teléfono requieren comprobaciones distintas. El proyecto de referencia advierte que el uso de herramientas no oficiales puede implicar restricciones de cuenta.
+
+| Síntoma | Qué comprobar |
+|---|---|
+| Falta el manifiesto | Selecciona la subcarpeta studio descomprimida. |
+| Pide vincular el teléfono | Abre WhatsApp Web, escanea el QR en dispositivos vinculados y espera a que cargue. |
+| Creación deshabilitada o módulos incompatibles | Conserva tu ZIP editable. Puedes exportar los medios localmente mientras la integración esté indisponible. |
+| Archivo incompatible | Prueba el original en el navegador. MOV y AAC dependen del códec y del contenedor. |
+| Audio silencioso | Revisa el tramo, el volumen y el retraso. Escucha la previsualización y el Ogg exportado. |
+| Resultado incierto | Revisa primero tu chat. La cola requiere una nueva confirmación para reintentar. |
+| WhatsApp confirma el mensaje | Abre tu propio chat en el iPhone, toca el sticker, guárdalo como favorito y reenvíalo desde favoritos a tu chat. Comprueba otra vez el sonido. |
+
+**Prueba de aceptación pendiente.** Hay que completar ese recorrido en una cuenta real. La vinculación, la reproducción en iOS y Android y el reenvío con sonido no se comprobaron en esta entrega.
+
+## Código y pruebas
+
+El código instalable y las fuentes coinciden. La extensión usa módulos JavaScript nativos, IndexedDB, WebCodecs, Web Audio, canvas y MediaRecorder. Las herramientas de construcción y las pruebas usan bibliotecas estándar.
+
+- `npm test` ejecuta pruebas unitarias y de integración con un cliente de WhatsApp simulado. Requiere Node 22 o superior.
+- `npm run test:browser` abre un perfil temporal y sirve el estudio en loopback para comprobar creación WebP/Opus, SHA-256, GIF, MP4 y persistencia. Configura `STUDIO_BROWSER` con la ruta de Edge para repetir la prueba allí.
+- `npm run build` valida JavaScript, referencias locales, pruebas y contenido del ZIP. Requiere Python 3.10+ y Node 22+.
+- Las 14 pruebas de Node se ejecutaron satisfactoriamente. El navegador de prueba en este entorno de Windows terminó al iniciar su proceso de diagnóstico antes de completar la suite. La verificación gráfica y en dispositivos sigue pendiente.
+- Las opciones de red requieren internet. El procesamiento de los medios, la biblioteca y los respaldos se mantienen en el equipo. La base local pertenece al perfil y a la extensión. Exporta un respaldo antes de desinstalar.
+
+Consulta **ARQUITECTURA.md** para los componentes, los límites, los proyectos revisados y la licencia.
