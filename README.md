@@ -36,7 +36,7 @@ En **Inicio → Convertir video en sticker con audio**, selecciona un MP4, WebM 
 
 Permite intentar el envío confirmado desde Studio aunque el editor de WhatsApp indique que la creación con audio está deshabilitada o no pueda confirmarse. Se conservan la confirmación del destinatario, la comprobación del audio en el mensaje y el acuse del servidor.
 
-Descarga [WhatsApp-Sound-Sticker-Studio.zip](https://github.com/carlosyairlarracilla/sound-sticker-studio/releases/tag/v1.0.4) desde los archivos de la release. El paquete `Sound-Sticker-Studio-1.0.4-Chrome-Store.zip` es para subir a Chrome Web Store y contiene `manifest.json` en la raíz.
+Descarga [WhatsApp-Sound-Sticker-Studio.zip](https://github.com/carlosyairlarracilla/sound-sticker-studio/releases/tag/v1.0.9) desde los archivos de la release. El paquete `Sound-Sticker-Studio-1.0.9-Chrome-Store.zip` es para subir a Chrome Web Store y contiene `manifest.json` en la raíz.
 
 Para actualizar una instalación local, respalda tu biblioteca, reemplaza los archivos en la misma carpeta y pulsa **Recargar** en la extensión. Cierra y vuelve a abrir Studio.
 
