@@ -2,7 +2,11 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.2
+## Versión 1.0.3
+
+En **Inicio → Convertir video en sticker con audio**, selecciona un MP4, WebM o MOV compatible. Studio usa la imagen y el sonido original, convierte y guarda el sticker en la biblioteca. Los videos de más de 15 segundos se abren en el editor para elegir el tramo. También puedes convertir un video ya importado desde su tarjeta. No envía mensajes automáticamente.
+
+## Corrección de envío 1.0.2
 
 Permite intentar el envío confirmado desde Studio aunque el editor de WhatsApp indique que la creación con audio está deshabilitada o no pueda confirmarse. Se conservan la confirmación del destinatario, la comprobación del audio en el mensaje y el acuse del servidor.
 

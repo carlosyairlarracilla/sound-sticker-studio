@@ -34,7 +34,16 @@ try{await connect();const {targetId}=await rpc("Target.createTarget",{url:"http:
   const embedded=new TextDecoder().decode(WAAS._internals.readChunks(new Uint8Array(await sticker.webp.arrayBuffer())).find(c=>c.fourcc==="EXIF").data);
   const gifBlob=await gif(anim,settings),gifFrame=await visualSource(gifBlob);await gifFrame.frame(0);gifFrame.close();anim.close();const movie=await mp4(sticker);
   await save("stickers",{id:"demo",...sticker,name:"Prueba"});const stored=(await records("stickers"))[0];
-  return {width,audio:audio.duration,hash:embedded.includes(wavHash),gif:gifBlob.size,mp4:movie.size,persisted:stored.webp.size===sticker.webp.size};
+  document.getElementById("volume").value=0;
+  document.getElementById("caption").value="Anterior";
+  const input=document.getElementById("videoFile"),transfer=new DataTransfer();
+  transfer.items.add(new File([movie],"direct-video.mp4",{type:"video/mp4"}));input.files=transfer.files;input.dispatchEvent(new Event("change"));
+  for(let i=0;i<400;i++){await new Promise(r=>setTimeout(r,50));if(!document.querySelector("main").inert)break;}
+  const direct=(await records("stickers")).find(x=>x.name==="direct-video");
+  if(!direct)throw Error("Conversión directa falló: "+document.getElementById("status").textContent);
+  const directAudio=await decode(direct.ogg);
+  if(direct.settings.volume!==1||direct.settings.caption!==""||direct.a!==null||directAudio.duration<.2)throw Error("Audio original o ajustes incorrectos");
+  return {directVideo:true,width,audio:audio.duration,hash:embedded.includes(wavHash),gif:gifBlob.size,mp4:movie.size,persisted:stored.webp.size===sticker.webp.size};
  });assert.equal(result.width,512);assert.ok(Math.abs(result.audio-.3)<.03);assert.ok(result.hash&&result.persisted&&result.gif>500&&result.mp4>500);console.log(JSON.stringify(result));
 }finally{socket?.close();browser.kill();server.close();await new Promise(r=>setTimeout(r,400));await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:100}).catch(()=>{})}
 

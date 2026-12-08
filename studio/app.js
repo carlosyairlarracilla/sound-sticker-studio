@@ -28,7 +28,7 @@ function settings(){const s=Object.fromEntries(numeric.map(k=>[k,+$(k).value]));
 function mediaTile(name,file){const tile=el("div");tile.className="tile";const m=el(file.type.startsWith("audio/")?"audio":file.type.startsWith("video/")?"video":"img");m.src=url(file);if(m.tagName!=="IMG"){m.controls=true;m.preload="none"}else m.loading="lazy";tile.append(m,el("strong",name));return tile}
 function fill(){const v=$("visual").value,a=$("sound").value;$("visual").replaceChildren(new Option("Seleccionar…",""));$("sound").replaceChildren(new Option("Audio original del video",""));
  $("assets").replaceChildren();for(const item of assets){const sound=item.file.type.startsWith("audio/");if(!sound)$("visual").add(new Option(item.name,item.id));if(sound||item.file.type.startsWith("video/"))$("sound").add(new Option(item.name,item.id));
- const tile=mediaTile(item.name,item.file);tile.append(button(sound?"Usar audio":"Editar",async()=>{show("edit");if(sound)$("sound").value=item.id;else{$("visual").value=item.id;editId=null;$("name").value=item.name.replace(/\.[^.]+$/,"")}await prepare(true)}));$("assets").append(tile)}
+ const tile=mediaTile(item.name,item.file);tile.append(button(sound?"Usar audio":"Editar",async()=>{show("edit");if(sound)$("sound").value=item.id;else{$("visual").value=item.id;editId=null;$("name").value=item.name.replace(/\.[^.]+$/,"")}await prepare(true)}));if(item.file.type.startsWith("video/"))tile.append(button("Convertir video con audio",()=>convertVideo(item)));$("assets").append(tile)}
  $("visual").value=v;$("sound").value=a;gallery()}
 async function importAsset(name,blob){const type=types[extension(name)];if(!type)return false;
  if(!blob.size||blob.size>32*1024*1024)throw Error("Archivo vacío o mayor de 32 MB: "+name);
@@ -47,10 +47,29 @@ async function imports(files){let count=0,duplicates=0;
  status(count+" elementos importados"+(duplicates?" · "+duplicates+" duplicados o incompatibles":"")+".")
  }finally{fill()}}
 $("files").onchange=e=>task(async()=>{await imports([...e.target.files]);e.target.value=""});for(const event of ["dragover","drop"])window.addEventListener(event,e=>{e.preventDefault();if(event==="drop")task(()=>imports([...e.dataTransfer.files]))});
+async function convertVideo(item){
+ stop();show("edit");editId=null;
+ $("visual").value=item.id;$("sound").value="";
+ for(const [key,value] of Object.entries({vStart:0,aStart:0,delay:0,volume:1,originalVolume:0,speed:1,fit:"contain",zoom:1,panX:.5,panY:.5,caption:"",collection:"",tags:""}))$(key).value=value;
+ $("loop").checked=false;$("name").value=item.name.replace(/\.[^.]+$/,"");
+ await prepare(true);
+ if(!original)throw Error("Este video no tiene una pista de audio que el navegador pueda leer. Puedes agregar un audio en el editor.");
+ const duration=Math.min(source.duration,original.duration);
+ if(!Number.isFinite(duration)||duration<.1)throw Error("No se pudo determinar la duración del video.");
+ if(duration>15){status("El video supera 15 segundos. Elige el tramo en el editor y pulsa Crear y guardar sticker.");return;}
+ $("duration").value=$("vLength").value=$("aLength").value=duration;
+ await createSticker();
+}
+$("videoFile").onchange=e=>task(async()=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ if(!types[extension(file.name)]?.startsWith("video/"))throw Error("Selecciona un video MP4, WebM o MOV compatible.");
+ await importAsset(file.name,file);fill();
+ const id=await digest(file);await convertVideo(assets.find(x=>x.id===id));
+});
 async function prepare(reset=false){stop();const v=assets.find(x=>x.id===$("visual").value),a=assets.find(x=>x.id===$("sound").value);
  if(v?.id!==videoId){source?.close();source=null;original=null;videoId=null;if(v){source=await visualSource(v.file);videoId=v.id;if(v.file.type.startsWith("video/"))try{original=await decode(v.file)}catch{} }}
  if(a?.id!==audioId){audio=null;audioId=null;if(a){audio=await decode(a.file);audioId=a.id}}
- if(!a)audio=original;
+ if(!a){audio=original;audioId=null;}
  if(reset){if(source)$("vLength").value=isFinite(source.duration)?source.duration.toFixed(3):3;$("duration").value=Math.max(.1,Math.min(15,audio?.duration||3)).toFixed(2);$("aLength").value=$("duration").value;$("aStart").value=$("vStart").value=$("scrub").value=0}
  if(v){const matches=assets.filter(x=>x.file.type.startsWith("audio/")).map(x=>[rank(v.name,x.name)+(isFinite(source.duration)&&x.seconds?0.25*Math.max(0,1-Math.abs(source.duration-x.seconds)/Math.max(source.duration,x.seconds)):0),x]).sort((x,y)=>y[0]-x[0]);$("suggestion").textContent=matches[0]?.[0]>0?"Audio sugerido: "+matches[0][1].name:"";await preview(0)}
 }
@@ -64,9 +83,10 @@ $("scrub").oninput=()=>task(async()=>{stop();await preview(+$("scrub").value)});
 $("play").onclick=async()=>{if(player){stop();return}if(busy)return;try{await prepare();if(!source)throw Error("Selecciona una imagen o video.");const s=settings(),pcm=mix(s);ctx??=new AudioContext();await ctx.resume();const b=ctx.createBuffer(1,pcm.length,48000);b.copyToChannel(pcm,0);player=ctx.createBufferSource();player.buffer=b;player.connect(ctx.destination);player.start();const start=ctx.currentTime,token=playToken;$("play").textContent="■ Detener";
  while(token===playToken&&ctx.currentTime-start<s.duration){const t=ctx.currentTime-start;$("scrub").value=t;await preview(t);await new Promise(r=>setTimeout(r,45))}if(token===playToken)stop()
  }catch(e){stop();status(e.message)}};
-$("create").onclick=()=>task(async()=>{await prepare();if(!source)throw Error("Selecciona una imagen o video.");const s=settings(),raw=await renderSticker(source,mix(s),s,status);
+async function createSticker(){await prepare();if(!source)throw Error("Selecciona una imagen o video.");const s=settings(),raw=await renderSticker(source,mix(s),s,status);
  const id=await digest(new Blob([raw.webp,raw.ogg]));const item={...raw,id,name:s.name||"Mi sticker",collection:s.collection,tags:s.tags,settings:s,v:videoId,a:audioId,star:items.find(x=>x.id===(editId||id))?.star||false};
- await save("stickers",item);items=await records("stickers");editId=id;show("library");status("Sticker guardado. Puedes escucharlo o agregarlo a la cola de WhatsApp.")});
+ await save("stickers",item);items=await records("stickers");editId=id;show("library");status("Sticker guardado. Puedes escucharlo o agregarlo a la cola de WhatsApp.")}
+$("create").onclick=()=>task(createSticker);
 async function reopen(item){if(!assets.some(x=>x.id===item.v))throw Error("Falta la fuente original. Importa el respaldo completo.");
  show("edit");editId=item.id;$("visual").value=item.v;$("sound").value=item.a||"";for(const [k,v] of Object.entries(item.settings)){if([...numeric,"name","caption","collection","tags","fit"].includes(k))$(k).value=v} $("loop").checked=item.settings.loop;await prepare()}
 async function backup(list=items,all=true){
