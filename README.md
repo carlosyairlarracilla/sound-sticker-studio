@@ -2,7 +2,11 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.5
+## Versión 1.0.6
+
+Corrige las grabaciones WebM sin duración que se convertían en un solo fotograma. La duración se resuelve antes de editar o convertir; si no se puede determinar, se muestra un error. La vista previa de video usa reproducción continua en lugar de buscar cada fotograma. Para corregir un sticker ya guardado, abre Editar copia y vuelve a crearlo desde el video original. Verificado con una grabación generada en Chrome y fotogramas de colores distintos; pendiente comprobar el reel concreto del usuario.
+
+## Importación de Instagram (1.0.5)
 
 En Inicio, usa **Buscar reels abiertos**, concede acceso opcional a Instagram, selecciona la pestaña y pulsa **Importar reel seleccionado**. Abre previamente el enlace del reel en el mismo Chrome y reprodúcelo. Se intenta importar el archivo visible (máximo 32 MB); streams fragmentados, restricciones de acceso o audio separado pueden impedirlo. No se consulta una API privada ni se piden credenciales.
 

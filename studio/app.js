@@ -14,7 +14,7 @@ function button(title,fn){const b=el("button",title);b.onclick=()=>task(fn);retu
 const pages={home:"Inicio",stickers:"Explorar stickers",audios:"Explorar audios",edit:"Editor multimedia",library:"Mi biblioteca",collections:"Colecciones",whatsapp:"WhatsApp",settings:"Configuración",diag:"Diagnóstico"};
 let page,assets=[],items=[],queue=[],source,audio,original,videoId,audioId,ctx,player,playToken=0,editId=null;
 const urls=new Map();function url(blob){if(!urls.has(blob))urls.set(blob,URL.createObjectURL(blob));return urls.get(blob)}
-function stop(){playToken++;try{player?.stop()}catch{}player=null;$("play").textContent="▶ Escuchar montaje"}
+function stop(){playToken++;source?.pause?.();try{player?.stop()}catch{}player=null;$("play").textContent="▶ Escuchar montaje"}
 function show(id){stop();page=id;const section=["stickers","audios"].includes(id)?"search":id;
  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==section);$("title").textContent=pages[id];
  [...$("nav").children].forEach(b=>b.setAttribute("aria-current",String(b.dataset.page===id)));
@@ -106,8 +106,8 @@ function wave(s){const c=$("wave"),g=c.getContext("2d");g.clearRect(0,0,c.width,
 $("visual").onchange=$("sound").onchange=()=>task(()=>prepare(true));
 $("edit").addEventListener("change",e=>{if(!["visual","sound"].includes(e.target.id))task(async()=>{stop();await preview(+$("scrub").value)})});
 $("scrub").oninput=()=>task(async()=>{stop();await preview(+$("scrub").value)});
-$("play").onclick=async()=>{if(player){stop();return}if(busy)return;try{await prepare();if(!source)throw Error("Selecciona una imagen o video.");const s=settings(),pcm=mix(s);ctx??=new AudioContext();await ctx.resume();const b=ctx.createBuffer(1,pcm.length,48000);b.copyToChannel(pcm,0);player=ctx.createBufferSource();player.buffer=b;player.connect(ctx.destination);player.start();const start=ctx.currentTime,token=playToken;$("play").textContent="■ Detener";
- while(token===playToken&&ctx.currentTime-start<s.duration){const t=ctx.currentTime-start;$("scrub").value=t;await preview(t);await new Promise(r=>setTimeout(r,45))}if(token===playToken)stop()
+$("play").onclick=async()=>{if(player){stop();return}if(busy)return;try{await prepare();if(!source)throw Error("Selecciona una imagen o video.");const s=settings(),pcm=mix(s);ctx??=new AudioContext();await ctx.resume();const b=ctx.createBuffer(1,pcm.length,48000);b.copyToChannel(pcm,0);player=ctx.createBufferSource();player.buffer=b;player.connect(ctx.destination);await source.play?.(s.vStart,s.speed);player.start();const start=ctx.currentTime,token=playToken;$("play").textContent="■ Detener";
+ while(token===playToken&&ctx.currentTime-start<s.duration){const t=ctx.currentTime-start;$("scrub").value=t;await preview(t);await new Promise(r=>requestAnimationFrame(r))}if(token===playToken)stop()
  }catch(e){stop();status(e.message)}};
 async function createSticker(){await prepare();if(!source)throw Error("Selecciona una imagen o video.");const s=settings(),raw=await renderSticker(source,mix(s),s,status);
  const id=await digest(new Blob([raw.webp,raw.ogg]));const item={...raw,id,name:s.name||"Mi sticker",collection:s.collection,tags:s.tags,settings:s,v:videoId,a:audioId,star:items.find(x=>x.id===(editId||id))?.star||false};

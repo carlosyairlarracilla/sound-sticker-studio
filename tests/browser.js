@@ -21,10 +21,30 @@ async function connect(){
 function rpc(method,params={},sessionId){return new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>reject(Error("Tiempo agotado: "+method)),45000);requests.set(id,msg=>{clearTimeout(timer);msg.error?reject(Error(msg.error.message)):resolve(msg.result)});socket.send(JSON.stringify({id,method,params,sessionId}))})}
 try{await connect();const {targetId}=await rpc("Target.createTarget",{url:"http://127.0.0.1:"+server.address().port+"/studio.html"});const {sessionId}=await rpc("Target.attachToTarget",{targetId,flatten:true});
  async function run(fn){const data=await rpc("Runtime.evaluate",{expression:"("+fn+")()",awaitPromise:true,returnByValue:true},sessionId);if(data.exceptionDetails)throw Error(data.exceptionDetails.exception?.description||data.exceptionDetails.text);return data.result.value}
+ for(let attempt=0;attempt<100;attempt++){
+  try{const ready=await run(()=>document.getElementById("title")?.textContent==="Inicio");if(ready)break;}catch(e){if(!/context|Cannot find/i.test(e.message))throw e;}
+  await new Promise(r=>setTimeout(r,100));
+ }
  const result=await run(async()=>{
   for(let i=0;i<100&&document.querySelector("#title")?.textContent!=="Inicio";i++)await new Promise(r=>setTimeout(r,50));
   if(document.getElementById("title")?.textContent!=="Inicio")throw Error("Falló el arranque del estudio");
   const {renderSticker,visualSource,decode,draw}=await import("./media.js");const {gif,mp4}=await import("./exports.js");const {save,records}=await import("./storage.js");
+  const captureCanvas=document.createElement("canvas");captureCanvas.width=captureCanvas.height=64;
+  const captureContext=captureCanvas.getContext("2d"),captureStream=captureCanvas.captureStream(20);
+  const rec=new MediaRecorder(captureStream,{mimeType:"video/webm;codecs=vp8"}),chunks=[];
+  const recorded=new Promise(resolve=>{rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>resolve(new Blob(chunks,{type:"video/webm"}));});
+  rec.start();for(let i=0;i<12;i++){captureContext.fillStyle=i<6?"red":"blue";captureContext.fillRect(0,0,64,64);await new Promise(r=>setTimeout(r,50));}rec.stop();
+  const captured=await recorded;captureStream.getTracks().forEach(t=>t.stop());
+  const captureSource=await visualSource(captured);
+  if(!Number.isFinite(captureSource.duration)||captureSource.duration<.3)throw Error("Duración de captura no resuelta");
+  const capSettings={duration:.5,vStart:0,vLength:.5,speed:1,loop:false,zoom:1,fit:"contain",panX:.5,panY:.5,caption:""};
+  const capSticker=await renderSticker(captureSource,new Float32Array(24000),capSettings,()=>{});captureSource.close();
+  const capDecoder=new ImageDecoder({data:await capSticker.webp.arrayBuffer(),type:"image/webp",preferAnimation:true});await capDecoder.tracks.ready;
+  const count=capDecoder.tracks.selectedTrack.frameCount;if(count<2)throw Error("Captura convertida a imagen estática");
+  const probe=new OffscreenCanvas(1,1),pg=probe.getContext("2d");
+  const first=(await capDecoder.decode({frameIndex:0})).image;pg.drawImage(first,0,0,1,1);const red=pg.getImageData(0,0,1,1).data[0];first.close();
+  const last=(await capDecoder.decode({frameIndex:count-1})).image;pg.drawImage(last,0,0,1,1);const blue=pg.getImageData(0,0,1,1).data[2];last.close();capDecoder.close();
+  if(red<150||blue<150)throw Error("Los fotogramas de la captura no cambian: "+JSON.stringify({red,blue,count}));
   const testFrame=new OffscreenCanvas(100,100),fg=testFrame.getContext("2d");fg.fillStyle="red";fg.fillRect(0,0,100,100);fg.fillStyle="blue";fg.fillRect(50,0,50,100);
   const out=new OffscreenCanvas(100,100),og=out.getContext("2d",{willReadFrequently:true});
   const base={fit:"contain",zoom:1,panX:.5,panY:.5,caption:""};
@@ -51,7 +71,7 @@ try{await connect();const {targetId}=await rpc("Target.createTarget",{url:"http:
   if(!direct)throw Error("Conversión directa falló: "+document.getElementById("status").textContent);
   const directAudio=await decode(direct.ogg);
   if(direct.settings.volume!==1||direct.settings.caption!==""||direct.a!==null||directAudio.duration<.2)throw Error("Audio original o ajustes incorrectos");
-  return {cropAndBlur:true,directVideo:true,width,audio:audio.duration,hash:embedded.includes(wavHash),gif:gifBlob.size,mp4:movie.size,persisted:stored.webp.size===sticker.webp.size};
+  return {captureAnimated:true,cropAndBlur:true,directVideo:true,width,audio:audio.duration,hash:embedded.includes(wavHash),gif:gifBlob.size,mp4:movie.size,persisted:stored.webp.size===sticker.webp.size};
  });assert.equal(result.width,512);assert.ok(Math.abs(result.audio-.3)<.03);assert.ok(result.hash&&result.persisted&&result.gif>500&&result.mp4>500);console.log(JSON.stringify(result));
 }finally{socket?.close();browser.kill();server.close();await new Promise(r=>setTimeout(r,400));await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:100}).catch(()=>{})}
 

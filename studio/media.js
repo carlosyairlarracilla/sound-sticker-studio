@@ -13,7 +13,23 @@ export async function visualSource(file){
   if(file.type.startsWith("video/")){
     const el=document.createElement("video"),url=URL.createObjectURL(file);el.muted=true;el.preload="auto";
     try{const ready=once(el,"loadeddata");el.src=url;await ready;
-    return {duration:el.duration,async frame(t){if(Math.abs(el.currentTime-t)>.001){const seek=once(el,"seeked");el.currentTime=Math.min(t,Math.max(0,el.duration-.001));await seek}return el},close(){el.removeAttribute("src");el.load();URL.revokeObjectURL(url)}}}
+    // MediaRecorder WebM often omits duration metadata. Resolve the end before
+    // deciding frame count; Infinity must never mean a still image for video.
+    if(!Number.isFinite(el.duration)){
+      const end=once(el,"seeked");el.currentTime=1e10;await end;
+      if(!Number.isFinite(el.duration)||el.duration<=0)throw Error("No se pudo determinar la duración de la grabación. Exporta el video como MP4 e impórtalo de nuevo.");
+      const rewind=once(el,"seeked");el.currentTime=0;await rewind;
+    }
+    const duration=el.duration;
+    if(!(duration>0))throw Error("El video no contiene una duración válida.");
+    let playing=false;
+    return {duration,animated:true,
+      async frame(t){const target=Math.max(0,Math.min(t,Math.max(0,duration-.001)));
+        if(playing){if(Math.abs(el.currentTime-target)>.25)el.currentTime=target;return el;}
+        if(Math.abs(el.currentTime-target)>.001){const seek=once(el,"seeked");el.currentTime=target;await seek}return el},
+      async play(t,speed){await this.frame(t);el.playbackRate=speed;await el.play();playing=true;},
+      pause(){playing=false;el.pause();},
+      close(){playing=false;el.pause();el.removeAttribute("src");el.load();URL.revokeObjectURL(url)}}}
     catch(e){URL.revokeObjectURL(url);throw e}
   }
   const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:file.type,preferAnimation:true});
@@ -64,7 +80,7 @@ export async function renderSticker(source,pcm,s,progress){
   if(bytes.length>1e6)throw Error("El audio supera 1 MB.");
   for(const [side,fps,q] of [[512,15,.82],[384,12,.7],[256,10,.6],[192,8,.52]]){
     const canvas=new OffscreenCanvas(side,side),ctx=canvas.getContext("2d"),dest=new OffscreenCanvas(side,side),dc=dest.getContext("2d");
-    const n=isFinite(source.duration)?Math.ceil(s.duration*fps):1,frames=[];let size=0;
+    const n=source.animated||isFinite(source.duration)?Math.ceil(s.duration*fps):1,frames=[];let size=0;
     for(let i=0;i<n;i++){const t=i*s.duration/n;
       draw(ctx,await source.frame(position(t,s.vStart,s.vLength,s.speed,s.loop)),s);
       const frame=await api.encodeStaticFrame(canvas,q,dest,dc);size+=frame.payload.length+24;
