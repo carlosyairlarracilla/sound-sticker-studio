@@ -2,7 +2,11 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.8
+## Versión 1.0.9
+
+Al armar la captura se pausa el reel: vuelve a Instagram y pulsa reproducir cuando estés listo. El contador recibe el estado real del grabador; no comienza al pulsar el botón de Studio. Pausar, buscar o cargar el video pausa también la grabación. Finaliza tras 15 segundos de reproducción o al terminar el video. Se cancela tras dos minutos de espera total.
+
+## Contador visible (1.0.8)
 
 La captura muestra un panel visible: preparando reproductor, contador de grabación de 0 a 15 segundos y preparación del video para el editor. El contador comienza cuando el reproductor confirma que está grabando. El panel se retira al terminar o fallar.
 

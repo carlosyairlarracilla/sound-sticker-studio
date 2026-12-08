@@ -68,7 +68,10 @@ try{await connect();const {targetId}=await rpc("Target.createTarget",{url:"http:
   await new Promise((resolve,reject)=>{reel.onloadeddata=resolve;reel.onerror=reject;});
   const overlay=document.createElement("div");overlay.style.cssText="position:fixed;left:0;top:0;width:240px;height:240px;background:lime;z-index:9999";document.body.append(overlay);
   history.replaceState(null,"","/reel/fixture/");
-  const clean=await captureReelVideo("fixture",500);
+  const pendingClean=captureReelVideo("fixture",500);
+  await new Promise(r=>setTimeout(r,150));
+  if(!reel.paused)throw Error("La captura inició la reproducción automáticamente");
+  await reel.play();const clean=await pendingClean;
   history.replaceState(null,"","/studio.html");
   if(clean.error)throw Error("Captura limpia: "+clean.error);
   if(!reel.paused||!reel.muted||reel.volume!==.4||!reel.controls)throw Error("No restauró el reproductor");

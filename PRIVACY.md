@@ -1,6 +1,6 @@
 # Política de privacidad de Sound Sticker Studio
 
-Última actualización: 8 de diciembre de 2026. Esta política corresponde a la versión 1.0.7 de la extensión para Chrome.
+Última actualización: 8 de diciembre de 2026. Esta política corresponde a la versión 1.0.9 de la extensión para Chrome.
 
 ## Edición y almacenamiento en tu equipo
 
@@ -14,7 +14,7 @@ Al buscar en Wikimedia Commons, la extensión envía las palabras de búsqueda a
 
 Solo al pulsar Buscar reels abiertos se solicita acceso opcional a Instagram. La extensión lista las pestañas de reels, muestra su título e identificador y lee el video visible de la pestaña seleccionada para importarlo. Las solicitudes del video van a su proveedor; los archivos importados se guardan en la biblioteca local. No lee contraseñas ni extrae cookies.
 
-La captura alternativa graba las pistas de imagen y audio del reproductor visible en la pestaña de Instagram seleccionada, durante un máximo de 15 segundos. No captura los píxeles del escritorio ni los controles superpuestos de la página. Se inicia la reproducción con sonido y se restaura el estado de pausa, silencio y volumen al terminar. Las pistas de captura se detienen al finalizar o fallar. La grabación se procesa localmente; no se envía a servidores del desarrollador.
+La captura alternativa graba las pistas de imagen y audio del reproductor visible en la pestaña de Instagram seleccionada, durante un máximo de 15 segundos. No captura los píxeles del escritorio ni los controles superpuestos de la página. Se pausa el reel al preparar la captura y el usuario inicia la reproducción con sonido; se restaura el estado de pausa, silencio y volumen al terminar. Las pistas de captura se detienen al finalizar o fallar. La grabación se procesa localmente; no se envía a servidores del desarrollador.
 
 ## Envío a WhatsApp
 

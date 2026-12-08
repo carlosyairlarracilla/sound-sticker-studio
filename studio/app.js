@@ -90,18 +90,16 @@ $("importReel").onclick=()=>task(async()=>{
 });
 $("captureReel").onclick=()=>task(async()=>{
  const option=$("reelTab").selectedOptions[0];if(!option)throw Error("Primero pulsa Buscar reels abiertos y selecciona el reel.");
- const panel=$("captureProgress"),label=$("captureLabel"),bar=$("captureBar");let ticker;
- panel.hidden=false;label.textContent="Preparando el reproductor…";bar.removeAttribute("value");
+ const panel=$("captureProgress"),label=$("captureLabel"),bar=$("captureBar");
+ panel.hidden=false;label.textContent="Preparando el reel. Después pulsa reproducir en Instagram.";bar.value=0;
  try{
-  const file=await captureSelectedReel(Number(option.value),option.dataset.code,()=>{
-   const started=performance.now();const update=()=>{
-    const elapsed=Math.min(15,Math.floor((performance.now()-started)/1000));bar.value=elapsed;
-    label.textContent=elapsed<15?"🔴 Grabando reel · "+elapsed+" / 15 s · No cambies de reel":"Finalizando la grabación…";
-   };update();ticker=setInterval(update,250);
+  const file=await captureSelectedReel(Number(option.value),option.dataset.code,progress=>{
+   const elapsed=Math.min(15,Math.floor(progress.elapsed||0));bar.value=progress.elapsed||0;
+   label.textContent=progress.state==="waiting"?"▶ Ve a Instagram y pulsa reproducir para comenzar":progress.state==="paused"?"⏸ Captura en pausa · "+elapsed+" / 15 s":"🔴 Grabando reel · "+elapsed+" / 15 s";
   });
-  clearInterval(ticker);label.textContent="Preparando el video para el editor…";bar.removeAttribute("value");
+  label.textContent="Preparando el video para el editor…";bar.removeAttribute("value");
   await reviewImportedVideo(file);
- }finally{clearInterval(ticker);panel.hidden=true;}
+ }finally{panel.hidden=true;}
 
 });
 async function prepare(reset=false){stop();const v=assets.find(x=>x.id===$("visual").value),a=assets.find(x=>x.id===$("sound").value);
