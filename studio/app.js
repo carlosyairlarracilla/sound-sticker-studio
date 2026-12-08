@@ -1,4 +1,4 @@
-import {instagramOrigin,listReels,reelCode,importReel,captureClip} from "./instagram.js";
+import {instagramOrigin,listReels,reelCode,importReel,captureSelectedReel} from "./instagram.js";
 import {visualPack} from "./packs.js";
 import {validateMedia} from "./validate.js";
 import {types,extension,visualSource,decode,position,draw,audioMix,renderSticker} from "./media.js";
@@ -89,7 +89,9 @@ $("importReel").onclick=()=>task(async()=>{
  status("Importando el video visible de Instagram…");await reviewImportedVideo(await importReel(Number(option.value),option.dataset.code));
 });
 $("captureReel").onclick=()=>task(async()=>{
- const file=await captureClip(()=>status("Grabando hasta 15 segundos. Reproduce el reel en la pestaña seleccionada; pulsa Dejar de compartir para terminar antes."));
+ const option=$("reelTab").selectedOptions[0];if(!option)throw Error("Primero pulsa Buscar reels abiertos y selecciona el reel.");
+ status("Capturando solo el video y su audio durante un máximo de 15 segundos. No cambies de reel hasta que termine…");
+ const file=await captureSelectedReel(Number(option.value),option.dataset.code);
  await reviewImportedVideo(file);
 });
 async function prepare(reset=false){stop();const v=assets.find(x=>x.id===$("visual").value),a=assets.find(x=>x.id===$("sound").value);

@@ -31,7 +31,7 @@ export async function readReel(expectedCode){
 }
 export async function importReel(tabId,code){
   const [r]=await chrome.scripting.executeScript({target:{tabId},world:"ISOLATED",func:readReel,args:[code]});
-  const data=r?.result;if(!data||data.error)throw Error((data?.error||"Instagram no respondió.")+" Puedes usar Capturar pestaña con audio.");
+  const data=r?.result;if(!data||data.error)throw Error((data?.error||"Instagram no respondió.")+" Puedes usar Capturar solo el reel con audio.");
   return new File([Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0))],"instagram-"+code+"."+data.ext,{type:data.type});
 }
 export async function captureClip(onStarted){
@@ -53,4 +53,47 @@ export async function captureClip(onStarted){
     if(!blob.size)throw Error("La captura está vacía.");
     return new File([blob],"instagram-captura.webm",{type:"video/webm"});
   }finally{clearTimeout(timer);if(recorder&&recorder.state!=="inactive")recorder.stop();stream.getTracks().forEach(t=>t.stop());}
+}
+
+// Runs in the selected tab. Captures media tracks, never the page pixels.
+export async function captureReelVideo(expectedCode,maxMs=15000){
+ let video,stream,recorder,timer,wasPaused,wasMuted,oldVolume,oldControls;
+ try{
+  if(location.pathname.match(/^\/reels?\/([\w-]+)\/?$/)?.[1]!==expectedCode)throw Error("Cambió el reel. Vuelve a seleccionarlo.");
+  video=[...document.querySelectorAll("video")].map(v=>{const r=v.getBoundingClientRect();return {v,area:Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))};}).filter(x=>x.area>0).sort((a,b)=>b.area-a.area)[0]?.v;
+  if(!video||!video.videoWidth)throw Error("Abre el reel y espera a que cargue el video.");
+  if(video.mediaKeys)throw Error("No se puede capturar un video protegido.");
+  if(typeof video.captureStream!=="function")throw Error("Este navegador no permite capturar el reproductor.");
+  const mime=["video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)throw Error("No hay un codificador de video compatible.");
+  wasPaused=video.paused;wasMuted=video.muted;oldVolume=video.volume;oldControls=video.controls;
+  video.muted=false;video.volume=1;
+  await video.play();stream=video.captureStream();
+  if(!stream.getVideoTracks().length||!stream.getAudioTracks().length)throw Error("Instagram no expone imagen y audio juntos para este reel. Importa el archivo original.");
+  const source=video.currentSrc,parts=[];let size=0;
+  recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000});
+  const blob=await new Promise((resolve,reject)=>{
+   recorder.ondataavailable=e=>{if(e.data.size){parts.push(e.data);size+=e.data.size;if(size>32*1024*1024){reject(Error("La captura supera 32 MB."));if(recorder.state!=="inactive")recorder.stop();}}};
+   recorder.onerror=()=>reject(Error("Instagram impidió capturar el reproductor."));
+   recorder.onstop=()=>resolve(new Blob(parts,{type:"video/webm"}));
+   recorder.start(250);const started=performance.now();
+   timer=setInterval(()=>{
+    if(location.pathname.match(/^\/reels?\/([\w-]+)\/?$/)?.[1]!==expectedCode||video.currentSrc!==source){reject(Error("Cambió el reel durante la captura. No se importó."));if(recorder.state!=="inactive")recorder.stop();return;}
+    if(video.ended||performance.now()-started>=Math.min(15000,Math.max(100,maxMs))){if(recorder.state!=="inactive")recorder.stop();}
+   },100);
+  });
+  if(!blob.size)throw Error("La captura está vacía.");
+  const bytes=new Uint8Array(await blob.arrayBuffer());let raw="";
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return {base64:btoa(raw),type:"video/webm"};
+ }catch(e){return {error:e.name==="SecurityError"?"Instagram no permite capturar este video. Importa el archivo original.":e.message};}
+ finally{
+  clearInterval(timer);if(recorder&&recorder.state!=="inactive")recorder.stop();stream?.getTracks().forEach(t=>t.stop());
+  if(video&&wasPaused!==undefined){video.muted=wasMuted;video.volume=oldVolume;video.controls=oldControls;if(wasPaused)video.pause();}
+ }
+}
+export async function captureSelectedReel(tabId,code){
+ const [r]=await chrome.scripting.executeScript({target:{tabId},world:"ISOLATED",func:captureReelVideo,args:[code]});
+ const data=r?.result;if(!data||data.error)throw Error(data?.error||"Se cerró la pestaña durante la captura.");
+ return new File([Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0))],"instagram-"+code+"-captura.webm",{type:"video/webm"});
 }

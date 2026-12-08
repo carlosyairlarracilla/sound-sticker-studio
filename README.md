@@ -2,7 +2,11 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.6
+## Versión 1.0.7
+
+**Capturar solo el reel con audio (15 s)** graba las pistas del reproductor seleccionado, no los píxeles de la pantalla. No incluye menús, comentarios ni botones de Instagram. Las marcas incrustadas en el video permanecen. Usa Buscar reels abiertos y selecciona un reel antes de capturar. Se graba desde su posición actual; no cambies de reel. Se restauran el volumen, silencio y pausa al terminar. Si el origen impide capturar las pistas, se informa del error. Verificado en Chrome con video y audio de prueba y un panel superpuesto; pendiente validar en la sesión real de Instagram.
+
+## Corrección de grabaciones (1.0.6)
 
 Corrige las grabaciones WebM sin duración que se convertían en un solo fotograma. La duración se resuelve antes de editar o convertir; si no se puede determinar, se muestra un error. La vista previa de video usa reproducción continua en lugar de buscar cada fotograma. Para corregir un sticker ya guardado, abre Editar copia y vuelve a crearlo desde el video original. Verificado con una grabación generada en Chrome y fotogramas de colores distintos; pendiente comprobar el reel concreto del usuario.
 
@@ -10,7 +14,7 @@ Corrige las grabaciones WebM sin duración que se convertían en un solo fotogra
 
 En Inicio, usa **Buscar reels abiertos**, concede acceso opcional a Instagram, selecciona la pestaña y pulsa **Importar reel seleccionado**. Abre previamente el enlace del reel en el mismo Chrome y reprodúcelo. Se intenta importar el archivo visible (máximo 32 MB); streams fragmentados, restricciones de acceso o audio separado pueden impedirlo. No se consulta una API privada ni se piden credenciales.
 
-Como alternativa, **Capturar pestaña con audio (15 s)** abre el selector del navegador. Selecciona Instagram y activa compartir audio, reproduce el tramo y detén la captura con Dejar de compartir o espera 15 segundos. Incluye los controles visibles. Todo resultado se abre en el editor para escuchar, recortar y confirmar su creación; no se envía automáticamente.
+Como alternativa, usa **Capturar solo el reel con audio (15 s)** después de seleccionar el reel. El resultado se abre en el editor para escuchar, recortar y confirmar su creación; no se envía automáticamente.
 
 ## Recorte y difuminado (1.0.4)
 
