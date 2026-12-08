@@ -2,7 +2,11 @@
 
 Estudio local en español para combinar cualquier imagen, animación o video con voz, música o efectos de sonido. Cada proyecto puede tener su propio personaje, colección y etiquetas. Funciona como extensión de escritorio Manifest V3 y abre una pestaña dedicada.
 
-## Versión 1.0.3
+## Versión 1.0.4
+
+Activa **Revisar marca de agua antes de convertir el video** en Inicio para abrir la vista previa. En el editor puedes **recortar** (conservar el rectángulo indicado) o **difuminar** una zona del video. Las coordenadas se expresan como porcentajes del original. Revisa distintos momentos con el cursor: la zona es fija, no detecta ni sigue automáticamente la marca de TikTok. El audio original se conserva. Los ajustes quedan guardados para editar la copia.
+
+## Conversión directa de video (1.0.3)
 
 En **Inicio → Convertir video en sticker con audio**, selecciona un MP4, WebM o MOV compatible. Studio usa la imagen y el sonido original, convierte y guarda el sticker en la biblioteca. Los videos de más de 15 segundos se abren en el editor para elegir el tramo. También puedes convertir un video ya importado desde su tarjeta. No envía mensajes automáticamente.
 

@@ -19,8 +19,9 @@ function show(id){stop();page=id;const section=["stickers","audios"].includes(id
  [...$("nav").children].forEach(b=>b.setAttribute("aria-current",String(b.dataset.page===id)));
  if(section==="search"){$("results").replaceChildren();links()} if(id==="library"||id==="collections")gallery();if(id==="whatsapp")showQueue()}
 for(const [id,label] of Object.entries(pages)){const b=button(label,()=>show(id));b.dataset.page=id;$("nav").append(b)}
-const numeric=["duration","vStart","vLength","aStart","aLength","delay","volume","originalVolume","speed","zoom","panX","panY"];
-function settings(){const s=Object.fromEntries(numeric.map(k=>[k,+$(k).value]));for(const k of ["name","caption","collection","tags","fit"])s[k]=$(k).value.trim();s.loop=$("loop").checked;
+const numeric=["duration","vStart","vLength","aStart","aLength","delay","volume","originalVolume","speed","zoom","panX","panY","regionX","regionY","regionW","regionH"];
+function settings(){const s=Object.fromEntries(numeric.map(k=>[k,+$(k).value]));for(const k of ["name","caption","collection","tags","fit","watermarkMode"])s[k]=$(k).value.trim();s.loop=$("loop").checked;
+ if(s.watermarkMode!=="none"&&(s.regionX+s.regionW>100||s.regionY+s.regionH>100))throw Error("La zona debe quedar dentro del video: posición + tamaño no puede superar 100 %.");
  if(!numeric.every(k=>Number.isFinite(s[k])&&$(k).checkValidity())||s.delay>=s.duration)throw Error("Revisa los tiempos. El retraso debe ser menor que la duración final.");
  if(isFinite(source?.duration)&&s.vStart>=source.duration)throw Error("El inicio visual queda fuera del archivo.");
  if(audio&&s.aStart>=audio.duration)throw Error("El inicio del audio queda fuera del archivo.");
@@ -47,7 +48,9 @@ async function imports(files){let count=0,duplicates=0;
  status(count+" elementos importados"+(duplicates?" · "+duplicates+" duplicados o incompatibles":"")+".")
  }finally{fill()}}
 $("files").onchange=e=>task(async()=>{await imports([...e.target.files]);e.target.value=""});for(const event of ["dragover","drop"])window.addEventListener(event,e=>{e.preventDefault();if(event==="drop")task(()=>imports([...e.dataTransfer.files]))});
+function resetRegion(){for(const [k,v] of Object.entries({watermarkMode:"none",regionX:0,regionY:0,regionW:100,regionH:100}))$(k).value=v;}
 async function convertVideo(item){
+ resetRegion();
  stop();show("edit");editId=null;
  $("visual").value=item.id;$("sound").value="";
  for(const [key,value] of Object.entries({vStart:0,aStart:0,delay:0,volume:1,originalVolume:0,speed:1,fit:"contain",zoom:1,panX:.5,panY:.5,caption:"",collection:"",tags:""}))$(key).value=value;
@@ -58,6 +61,7 @@ async function convertVideo(item){
  if(!Number.isFinite(duration)||duration<.1)throw Error("No se pudo determinar la duración del video.");
  if(duration>15){status("El video supera 15 segundos. Elige el tramo en el editor y pulsa Crear y guardar sticker.");return;}
  $("duration").value=$("vLength").value=$("aLength").value=duration;
+ if($("reviewVideo").checked){await preview(0);status("Ajusta la zona de recorte o difuminado y revisa el video con el cursor. Después pulsa Crear y guardar sticker.");return;}
  await createSticker();
 }
 $("videoFile").onchange=e=>task(async()=>{
@@ -88,7 +92,7 @@ async function createSticker(){await prepare();if(!source)throw Error("Seleccion
  await save("stickers",item);items=await records("stickers");editId=id;show("library");status("Sticker guardado. Puedes escucharlo o agregarlo a la cola de WhatsApp.")}
 $("create").onclick=()=>task(createSticker);
 async function reopen(item){if(!assets.some(x=>x.id===item.v))throw Error("Falta la fuente original. Importa el respaldo completo.");
- show("edit");editId=item.id;$("visual").value=item.v;$("sound").value=item.a||"";for(const [k,v] of Object.entries(item.settings)){if([...numeric,"name","caption","collection","tags","fit"].includes(k))$(k).value=v} $("loop").checked=item.settings.loop;await prepare()}
+ resetRegion();show("edit");editId=item.id;$("visual").value=item.v;$("sound").value=item.a||"";for(const [k,v] of Object.entries(item.settings)){if([...numeric,"name","caption","collection","tags","fit","watermarkMode"].includes(k))$(k).value=v} $("loop").checked=item.settings.loop;await prepare()}
 async function backup(list=items,all=true){
  const selected=all?assets:assets.filter(a=>list.some(s=>s.v===a.id||s.a===a.id)),files=[],meta={version:1,assets:[],items:[]};
  for(const a of selected){const path="sources/"+a.id;files.push([path,a.file]);meta.assets.push({id:a.id,name:a.name,path})}
@@ -98,7 +102,7 @@ function gallery(){const filter=$("filter").value.toLowerCase(),groups=[...new S
  $("groups").replaceChildren();$("collectionList").replaceChildren();for(const g of groups){$("collectionList").append(new Option(g));const group=items.filter(s=>(s.collection||"Sin colección")===g),card=el("div");card.className="tile";card.append(el("strong",g),el("small",group.length+" stickers"),button("Ver stickers",()=>{show("library");$("filter").value=g==="Sin colección"?"":g;gallery()}),button("Exportar colección",()=>backup(group,false)),button("WASTICKERS visual",async()=>download(await visualPack(group,g),g+".wastickers")));$("groups").append(card)}
  $("cards").replaceChildren();for(const s of items.filter(s=>(!$("stars").checked||s.star)&&[s.name,s.tags,s.collection].join(" ").toLowerCase().includes(filter))){
  const tile=mediaTile(s.name,s.webp),img=tile.querySelector("img"),aud=el("audio");aud.controls=true;aud.src=url(s.ogg);aud.onplay=()=>{img.src=url(s.webp)+"#"+Date.now()};tile.append(el("small",[s.collection,s.tags].filter(Boolean).join(" · ")),aud);
- tile.append(button(s.star?"★ Favorito":"☆ Favorito",async()=>{s.star=!s.star;await save("stickers",s);gallery()}),button("Editar copia",()=>reopen(s)),button("Agregar a cola",()=>{if(!queue.includes(s.id))queue.push(s.id);show("whatsapp")}),button("WebP",()=>download(s.webp,s.name+".webp")),button("Audio Opus",()=>download(s.ogg,s.name+".ogg")),button("GIF",async()=>{const src=await visualSource(s.webp);try{download(await gif(src,{...s.settings,vStart:0,vLength:s.info.segundosAudio,duration:s.info.segundosAudio,speed:1,fit:"contain",zoom:1,panX:.5,panY:.5,caption:"",loop:false}),s.name+".gif")}finally{src.close()}}),button("MP4 con audio",async()=>{status("Exportando video…");download(await mp4(s),s.name+".mp4");status("MP4 exportado.")}),button("ZIP editable",()=>backup([s],false)));$("cards").append(tile)}
+ tile.append(button(s.star?"★ Favorito":"☆ Favorito",async()=>{s.star=!s.star;await save("stickers",s);gallery()}),button("Editar copia",()=>reopen(s)),button("Agregar a cola",()=>{if(!queue.includes(s.id))queue.push(s.id);show("whatsapp")}),button("WebP",()=>download(s.webp,s.name+".webp")),button("Audio Opus",()=>download(s.ogg,s.name+".ogg")),button("GIF",async()=>{const src=await visualSource(s.webp);try{download(await gif(src,{...s.settings,vStart:0,vLength:s.info.segundosAudio,duration:s.info.segundosAudio,speed:1,fit:"contain",zoom:1,panX:.5,panY:.5,caption:"",loop:false,watermarkMode:"none"}),s.name+".gif")}finally{src.close()}}),button("MP4 con audio",async()=>{status("Exportando video…");download(await mp4(s),s.name+".mp4");status("MP4 exportado.")}),button("ZIP editable",()=>backup([s],false)));$("cards").append(tile)}
  if(!$("cards").childElementCount)$("cards").append(el("p","Ningún sticker coincide."))}
 $("filter").oninput=$("stars").onchange=gallery;$("backup").onclick=()=>task(()=>backup());
 function showQueue(){$("queue").replaceChildren();if(!queue.length)$("queue").append(el("p","La cola está vacía."));for(const id of queue){const s=items.find(x=>x.id===id);const line=el("div");line.append(el("strong",s.name),button("Revisar y enviar",async()=>{const tab=await waTab(),state=await inspect(tab),target=$("target").value;if(target==="active"&&!state.id)throw Error("Selecciona un chat en WhatsApp Web.");if(!confirm(sendConfirmation(s.name,target==="self"?"tu propio chat":state.name||state.id,state.enabled)))return;status("Esperando confirmación de WhatsApp…");await send(tab,s,target,state.id,true);queue=queue.filter(x=>x!==id);showQueue();status("Servidor de WhatsApp confirmó el mensaje. Comprueba el sonido en tu teléfono.")}),button("Quitar",()=>{queue=queue.filter(x=>x!==id);showQueue()}));$("queue").append(line)}}

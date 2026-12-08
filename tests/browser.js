@@ -24,7 +24,15 @@ try{await connect();const {targetId}=await rpc("Target.createTarget",{url:"http:
  const result=await run(async()=>{
   for(let i=0;i<100&&document.querySelector("#title")?.textContent!=="Inicio";i++)await new Promise(r=>setTimeout(r,50));
   if(document.getElementById("title")?.textContent!=="Inicio")throw Error("Falló el arranque del estudio");
-  const {renderSticker,visualSource,decode}=await import("./media.js");const {gif,mp4}=await import("./exports.js");const {save,records}=await import("./storage.js");
+  const {renderSticker,visualSource,decode,draw}=await import("./media.js");const {gif,mp4}=await import("./exports.js");const {save,records}=await import("./storage.js");
+  const testFrame=new OffscreenCanvas(100,100),fg=testFrame.getContext("2d");fg.fillStyle="red";fg.fillRect(0,0,100,100);fg.fillStyle="blue";fg.fillRect(50,0,50,100);
+  const out=new OffscreenCanvas(100,100),og=out.getContext("2d",{willReadFrequently:true});
+  const base={fit:"contain",zoom:1,panX:.5,panY:.5,caption:""};
+  draw(og,testFrame,{...base,watermarkMode:"crop",regionX:50,regionY:0,regionW:50,regionH:100});
+  if(og.getImageData(50,50,1,1).data[2]!==255)throw Error("Recorte incorrecto");
+  draw(og,testFrame,{...base,watermarkMode:"blur",regionX:40,regionY:30,regionW:20,regionH:40});
+  const blurred=og.getImageData(50,50,1,1).data,unchanged=og.getImageData(10,50,1,1).data;
+  if(!(blurred[0]>0&&blurred[2]>0&&unchanged[0]===255&&unchanged[2]===0))throw Error("Difuminado fuera de zona o ausente");
   const c=new OffscreenCanvas(100,100),g=c.getContext("2d");g.fillStyle="red";g.fillRect(12,12,30,30);
   const source=await visualSource(await c.convertToBlob({type:"image/png"}));const pcm=Float32Array.from({length:14400},(_,i)=>Math.sin(i*.05)*.2);
   const settings={duration:.3,vStart:0,vLength:.3,speed:1,loop:true,zoom:1,fit:"contain",panX:.5,panY:.5,caption:"Prueba"};
@@ -43,7 +51,7 @@ try{await connect();const {targetId}=await rpc("Target.createTarget",{url:"http:
   if(!direct)throw Error("Conversión directa falló: "+document.getElementById("status").textContent);
   const directAudio=await decode(direct.ogg);
   if(direct.settings.volume!==1||direct.settings.caption!==""||direct.a!==null||directAudio.duration<.2)throw Error("Audio original o ajustes incorrectos");
-  return {directVideo:true,width,audio:audio.duration,hash:embedded.includes(wavHash),gif:gifBlob.size,mp4:movie.size,persisted:stored.webp.size===sticker.webp.size};
+  return {cropAndBlur:true,directVideo:true,width,audio:audio.duration,hash:embedded.includes(wavHash),gif:gifBlob.size,mp4:movie.size,persisted:stored.webp.size===sticker.webp.size};
  });assert.equal(result.width,512);assert.ok(Math.abs(result.audio-.3)<.03);assert.ok(result.hash&&result.persisted&&result.gif>500&&result.mp4>500);console.log(JSON.stringify(result));
 }finally{socket?.close();browser.kill();server.close();await new Promise(r=>setTimeout(r,400));await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:100}).catch(()=>{})}
 

@@ -43,8 +43,19 @@ export function audioMix(audio,original,settings){
 }
 export function draw(ctx,frame,s){
   const side=ctx.canvas.width,w=frame.displayWidth||frame.videoWidth||frame.width,h=frame.displayHeight||frame.videoHeight||frame.height;
-  const scale=(s.fit==="cover"?Math.max:Math.min)(side/w,side/h)*s.zoom;
-  ctx.clearRect(0,0,side,side);ctx.drawImage(frame,(side-w*scale)*s.panX,(side-h*scale)*s.panY,w*scale,h*scale);
+  const mode=s.watermarkMode||"none";
+  const x=Math.max(0,Math.min(.99,(s.regionX??0)/100)),y=Math.max(0,Math.min(.99,(s.regionY??0)/100));
+  const rw=Math.max(.01,Math.min(1-x,(s.regionW??100)/100)),rh=Math.max(.01,Math.min(1-y,(s.regionH??100)/100));
+  const crop=mode==="crop",sw=crop?w*rw:w,sh=crop?h*rh:h;
+  const scale=(s.fit==="cover"?Math.max:Math.min)(side/sw,side/sh)*s.zoom;
+  const dx=(side-sw*scale)*s.panX,dy=(side-sh*scale)*s.panY;
+  ctx.clearRect(0,0,side,side);
+  ctx.drawImage(frame,crop?w*x:0,crop?h*y:0,sw,sh,dx,dy,sw*scale,sh*scale);
+  if(mode==="blur"){
+    ctx.save();ctx.beginPath();ctx.rect(dx+w*x*scale,dy+h*y*scale,w*rw*scale,h*rh*scale);ctx.clip();
+    ctx.filter="blur("+Math.max(5,side*.035)+"px)";
+    ctx.drawImage(frame,dx,dy,w*scale,h*scale);ctx.restore();
+  }
   if(s.caption){ctx.font="bold "+Math.round(side*.077)+"px system-ui";ctx.textAlign="center";ctx.lineWidth=side*.011;ctx.strokeStyle="#151515";ctx.fillStyle="white";ctx.strokeText(s.caption,side/2,side*.9,side*.94);ctx.fillText(s.caption,side/2,side*.9,side*.94)}
 }
 export async function renderSticker(source,pcm,s,progress){
